@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <title>Pickleball Scoring Trainer</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
   <style>
     body {
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -12,54 +13,57 @@
     }
 
     .app {
-      max-width: 1000px;
-      margin: 20px auto;
-      padding: 16px;
+      max-width: 900px;
+      margin: 8px auto;
+      padding: 8px;
       background: #ffffff;
       border-radius: 8px;
       box-shadow: 0 2px 8px rgba(0,0,0,0.1);
     }
 
     h1 {
-      margin-top: 0;
+      margin: 0;
       text-align: center;
+      font-size: 1.3rem;
     }
 
     .layout {
       display: grid;
-      grid-template-columns: 260px 1fr;
-      gap: 16px;
-      margin-top: 16px;
+      grid-template-columns: 230px 1fr;
+      gap: 8px;
+      margin-top: 8px;
     }
 
     .players-column {
       border-right: 1px solid #ddd;
-      padding-right: 12px;
+      padding-right: 6px;
     }
 
     .players-column h2 {
-      margin-top: 0;
+      margin: 0 0 4px 0;
+      font-size: 1rem;
     }
 
     .team {
-      margin-bottom: 16px;
+      margin-bottom: 8px;
     }
 
     .team h3 {
-      margin: 8px 0;
+      margin: 4px 0;
+      font-size: 0.9rem;
     }
 
     .player-card {
       border: 1px solid #ccc;
       border-radius: 6px;
-      padding: 8px;
-      margin-bottom: 8px;
+      padding: 4px 6px;
+      margin-bottom: 4px;
       background: #f9f9f9;
-      font-size: 0.9rem;
+      font-size: 0.8rem;
     }
 
     .player-card .role {
-      font-size: 0.8rem;
+      font-size: 0.7rem;
       color: #555;
     }
 
@@ -85,23 +89,24 @@
     .main-column {
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 6px;
     }
 
     .controls {
       display: flex;
-      gap: 8px;
-      margin-bottom: 4px;
+      gap: 6px;
+      margin-bottom: 2px;
     }
 
     button {
-      padding: 8px 12px;
+      padding: 6px 8px;
       border-radius: 6px;
       border: none;
       cursor: pointer;
-      font-size: 0.9rem;
+      font-size: 0.8rem;
       background: #1976d2;
       color: #fff;
+      flex: 1;
     }
 
     button:disabled {
@@ -109,86 +114,159 @@
       cursor: not-allowed;
     }
 
-    .scoreboard, .guess-panel, .stats {
+    .scoreboard,
+    .guess-panel,
+    .stats {
       border: 1px solid #ddd;
       border-radius: 6px;
-      padding: 10px 12px;
+      padding: 6px 8px;
       background: #fafafa;
     }
 
-    .scoreboard h2, .guess-panel h2 {
-      margin-top: 0;
-      margin-bottom: 8px;
+    .scoreboard h2,
+    .guess-panel h2 {
+      margin: 0 0 4px 0;
+      font-size: 0.95rem;
     }
 
     .score-row {
       display: flex;
       justify-content: space-between;
-      margin: 4px 0;
+      margin: 2px 0;
     }
 
     .score-row .label {
       font-weight: 500;
+      font-size: 0.8rem;
     }
 
     .score-row .value {
       font-weight: 700;
-      font-size: 1.1rem;
+      font-size: 0.95rem;
     }
 
     .guess-panel {
-      margin-top: 4px;
+      margin-top: 2px;
     }
 
     .guess-row {
       display: flex;
       align-items: center;
-      gap: 8px;
-      margin: 4px 0;
+      gap: 4px;
+      margin: 2px 0;
     }
 
     .guess-row label {
-      flex: 0 0 160px;
-      font-size: 0.9rem;
+      flex: 1;
+      font-size: 0.8rem;
     }
 
     .guess-row input {
-      flex: 1;
-      padding: 4px 6px;
+      flex: 0;
+      width: 3ch;          /* space for up to 2 digits */
+      min-width: 3ch;
+      max-width: 3ch;
+      padding: 2px 3px;
       border-radius: 4px;
       border: 1px solid #bbb;
-      font-size: 0.9rem;
+      font-size: 0.8rem;
+      text-align: center;
     }
 
     .feedback {
-      margin-top: 6px;
-      font-size: 0.85rem;
+      margin-top: 4px;
+      font-size: 0.75rem;
       color: #333;
     }
 
     .stats {
       display: flex;
       justify-content: space-between;
-      gap: 8px;
-      font-size: 0.9rem;
+      gap: 4px;
+      font-size: 0.8rem;
     }
 
     .game-status {
-      margin-top: 4px;
-      font-size: 0.9rem;
+      margin-top: 2px;
+      font-size: 0.8rem;
       font-weight: 500;
       color: #333;
     }
 
-    @media (max-width: 800px) {
-      .layout {
-        grid-template-columns: 1fr;
+    /* Mobile tweaks */
+    @media (max-width: 600px) {
+      .app {
+        margin: 4px;
+        padding: 6px;
       }
+
+      h1 {
+        font-size: 1.1rem;
+      }
+
+      .layout {
+        grid-template-columns: 1fr 1fr; /* keep side-by-side but tighter */
+        gap: 4px;
+      }
+
       .players-column {
-        border-right: none;
-        border-bottom: 1px solid #ddd;
-        padding-right: 0;
-        padding-bottom: 12px;
+        border-right: 1px solid #ddd;
+        padding-right: 4px;
+      }
+
+      .players-column h2 {
+        font-size: 0.9rem;
+      }
+
+      .team h3 {
+        font-size: 0.8rem;
+      }
+
+      .player-card {
+        padding: 3px 4px;
+        font-size: 0.75rem;
+      }
+
+      .scoreboard,
+      .guess-panel,
+      .stats {
+        padding: 4px 6px;
+      }
+
+      .scoreboard h2,
+      .guess-panel h2 {
+        font-size: 0.9rem;
+      }
+
+      .score-row .label {
+        font-size: 0.75rem;
+      }
+
+      .score-row .value {
+        font-size: 0.9rem;
+      }
+
+      .guess-row label {
+        font-size: 0.75rem;
+      }
+
+      .guess-row input {
+        font-size: 0.75rem;
+      }
+
+      .stats {
+        flex-direction: column;
+        gap: 2px;
+        font-size: 0.75rem;
+      }
+
+      .game-status {
+        font-size: 0.75rem;
+      }
+
+      button {
+        padding: 4px 6px;
+        font-size: 0.75rem;
       }
     }
   </style>
@@ -251,10 +329,6 @@
 
         <div class="guess-panel">
           <h2>Your Guess (after this rally)</h2>
-          <p style="font-size:0.8rem; margin: 0 0 6px;">
-            Click <strong>SERVE</strong>, see if the server won (green) or lost (red), then enter the new
-            scoreboard call you think is correct.
-          </p>
           <div class="guess-row">
             <label for="guessServing">Serving team score</label>
             <input type="number" id="guessServing" min="0" max="21" />
@@ -272,9 +346,9 @@
         </div>
 
         <div class="stats">
-          <div>Points this rally: <span id="roundPoints">0</span></div>
-          <div>Your total score: <span id="playerScore">0</span></div>
-          <div>Your best score: <span id="highScore">0</span></div>
+          <div>Points this rally: <span id="roundPoints">0</span> / 5</div>
+          <div>Your accuracy this game: <span id="playerScore">0</span>%</div>
+          <div>Your best accuracy: <span id="highScore">0</span>%</div>
         </div>
 
         <div id="gameStatus" class="game-status"></div>
@@ -290,8 +364,10 @@
     let awaitingGuess = false;
     let pendingState = null; // hidden "true" state after the rally
     let lastRallyResult = null; // 'win' or 'lose' from the server's perspective
-    let playerScore = 0;
-    let highScore = 0;
+    let playerScore = 0;         // total points earned this game
+    let totalPossiblePoints = 0; // total possible points this game (5 per rally)
+    let gameAccuracy = 0;        // 0–100
+    let highScore = 0;           // best accuracy seen (0–100)
     let gameOver = false;
 
     // -------- DOM elements --------
@@ -315,7 +391,8 @@
 
     // -------- Helpers --------
     function loadHighScore() {
-      const stored = localStorage.getItem('pickleballHighScore');
+      // percentage-based high score
+      const stored = localStorage.getItem('pickleballHighAccuracy');
       if (stored !== null) {
         const val = parseInt(stored, 10);
         if (!Number.isNaN(val)) highScore = val;
@@ -324,7 +401,7 @@
     }
 
     function saveHighScore() {
-      localStorage.setItem('pickleballHighScore', String(highScore));
+      localStorage.setItem('pickleballHighAccuracy', String(highScore));
     }
 
     function currentServingScore(state) {
@@ -378,7 +455,7 @@
     function updateAllUI() {
       updateScoreboardDisplay();
       updatePlayerHighlights();
-      playerScoreEl.textContent = playerScore;
+      playerScoreEl.textContent = gameAccuracy;
       highScoreEl.textContent = highScore;
       updateButtons();
     }
@@ -392,6 +469,8 @@
       pendingState = null;
       lastRallyResult = null;
       playerScore = 0;
+      totalPossiblePoints = 0;
+      gameAccuracy = 0;
       gameOver = false;
       gameStatusEl.textContent = '';
       resetGuessInputs();
@@ -478,11 +557,20 @@
         earned += 1;
       }
 
-      playerScore += earned;
+      // Update points and percentage
+      playerScore += earned;          // total points earned this game
+      totalPossiblePoints += 5;       // 5 possible points each rally
+
+      if (totalPossiblePoints > 0) {
+        gameAccuracy = Math.round((playerScore / totalPossiblePoints) * 100);
+      } else {
+        gameAccuracy = 0;
+      }
+
       roundPointsEl.textContent = earned.toString();
 
-      if (playerScore > highScore) {
-        highScore = playerScore;
+      if (gameAccuracy > highScore) {
+        highScore = gameAccuracy;
         saveHighScore();
       }
 
