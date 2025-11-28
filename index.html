@@ -193,6 +193,120 @@
       color: #333;
     }
 
+    /* Cartoon character under players */
+    .character-container {
+      margin-top: 6px;
+      text-align: center;
+      height: 72px;       /* fixed small height to avoid scrolling */
+    }
+
+    .character-label {
+      font-size: 0.75rem;
+      color: #666;
+      margin-bottom: 2px;
+    }
+
+    .pickleball-character {
+      display: inline-block;
+      position: relative;
+      width: 60px;
+      height: 60px;
+    }
+
+    .pb-head {
+      position: absolute;
+      top: 2px;
+      left: 20px;
+      width: 18px;
+      height: 18px;
+      background: #ffcc99;
+      border-radius: 50%;
+      border: 1px solid #e0a97a;
+    }
+
+    .pb-body {
+      position: absolute;
+      top: 18px;
+      left: 24px;
+      width: 10px;
+      height: 20px;
+      background: #1976d2;
+      border-radius: 5px;
+    }
+
+    .pb-leg-left,
+    .pb-leg-right {
+      position: absolute;
+      top: 36px;
+      width: 4px;
+      height: 16px;
+      background: #555;
+      border-radius: 2px;
+    }
+
+    .pb-leg-left {
+      left: 22px;
+    }
+
+    .pb-leg-right {
+      left: 30px;
+    }
+
+    .pb-arm-right {
+      position: absolute;
+      top: 20px;
+      left: 32px;
+      width: 16px;
+      height: 4px;
+      background: #ffcc99;
+      border-radius: 2px;
+      transform-origin: 0% 50%;
+    }
+
+    .pb-paddle {
+      position: absolute;
+      top: 16px;
+      left: 44px;
+      width: 10px;
+      height: 14px;
+      background: #333;
+      border-radius: 8px;
+    }
+
+    .pb-ball {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      width: 8px;
+      height: 8px;
+      background: #ffeb3b;
+      border-radius: 50%;
+      box-shadow: 0 0 1px rgba(0,0,0,0.4);
+    }
+
+    /* Animation when serve is pressed */
+    .character-container.animate .pb-arm-right {
+      animation: paddle-swing 0.45s ease-out;
+    }
+
+    .character-container.animate .pb-ball {
+      animation: ball-arc 0.45s ease-out;
+    }
+
+    @keyframes paddle-swing {
+      0%   { transform: rotate(0deg); }
+      30%  { transform: rotate(-25deg); }
+      60%  { transform: rotate(15deg); }
+      100% { transform: rotate(0deg); }
+    }
+
+    @keyframes ball-arc {
+      0%   { transform: translate(0, 0); opacity: 1; }
+      40%  { transform: translate(14px, -10px); opacity: 1; }
+      80%  { transform: translate(26px, -4px); opacity: 0.8; }
+      100% { transform: translate(30px, 4px); opacity: 0; }
+    }
+
     /* Mobile tweaks */
     @media (max-width: 600px) {
       .app {
@@ -268,6 +382,10 @@
         padding: 4px 6px;
         font-size: 0.75rem;
       }
+
+      .character-container {
+        height: 68px;
+      }
     }
   </style>
 </head>
@@ -300,6 +418,20 @@
           <div class="player-card" id="player-2-2">
             Team 2 – Player 2<br />
             <span class="role">Server 2</span>
+          </div>
+        </div>
+
+        <!-- Cartoon character under players -->
+        <div class="character-container" id="characterContainer">
+          <div class="character-label">Serve action</div>
+          <div class="pickleball-character">
+            <div class="pb-head"></div>
+            <div class="pb-body"></div>
+            <div class="pb-leg-left"></div>
+            <div class="pb-leg-right"></div>
+            <div class="pb-arm-right"></div>
+            <div class="pb-paddle"></div>
+            <div class="pb-ball"></div>
           </div>
         </div>
       </div>
@@ -357,6 +489,42 @@
   </div>
 
   <script>
+    // -------- Sound: paddle hit using Web Audio API --------
+    let audioCtx = null;
+    function playPaddleSound() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      const ctx = audioCtx;
+
+      const oscillator = ctx.createOscillator();
+      const gainNode = ctx.createGain();
+
+      // Short "click" / "tap" sound
+      oscillator.type = "square";
+      oscillator.frequency.setValueAtTime(450, ctx.currentTime); // Hz
+
+      gainNode.gain.setValueAtTime(0.25, ctx.currentTime);
+      gainNode.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.08);
+
+      oscillator.connect(gainNode);
+      gainNode.connect(ctx.destination);
+
+      oscillator.start(ctx.currentTime);
+      oscillator.stop(ctx.currentTime + 0.1);
+    }
+
+    // -------- Animation trigger for cartoon character --------
+    function triggerServeAnimation() {
+      const container = document.getElementById('characterContainer');
+      if (!container) return;
+      // Restart animation by toggling the class
+      container.classList.remove('animate');
+      // Force reflow
+      void container.offsetWidth;
+      container.classList.add('animate');
+    }
+
     // -------- State --------
     let teamScores = [0, 0]; // [team1, team2]
     let servingTeam = 0;     // 0 = team 1, 1 = team 2
@@ -479,6 +647,10 @@
 
     function simulateServe() {
       if (awaitingGuess || gameOver) return;
+
+      // Play paddle sound and trigger cartoon animation
+      playPaddleSound();
+      triggerServeAnimation();
 
       const serverWon = Math.random() < 0.5; // 50/50 win / loss
 
