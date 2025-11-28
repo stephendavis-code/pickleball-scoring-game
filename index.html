@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Pickleball Scoring Trainer</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #f5f5f5;
+    }
+
+    .app {
+      max-width: 1000px;
+      margin: 20px auto;
+      padding: 16px;
+      background: #ffffff;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    h1 {
+      margin-top: 0;
+      text-align: center;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    .players-column {
+      border-right: 1px solid #ddd;
+      padding-right: 12px;
+    }
+
+    .players-column h2 {
+      margin-top: 0;
+    }
+
+    .team {
+      margin-bottom: 16px;
+    }
+
+    .team h3 {
+      margin: 8px 0;
+    }
+
+    .player-card {
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      padding: 8px;
+      margin-bottom: 8px;
+      background: #f9f9f9;
+      font-size: 0.9rem;
+    }
+
+    .player-card .role {
+      font-size: 0.8rem;
+      color: #555;
+    }
+
+    /* Server colouring */
+    .server-orange {
+      background: orange;
+      color: #fff;
+      border-color: #e08a00;
+    }
+
+    .server-green {
+      background: #4caf50;
+      color: #fff;
+      border-color: #3e8d41;
+    }
+
+    .server-red {
+      background: #f44336;
+      color: #fff;
+      border-color: #d32f2f;
+    }
+
+    .main-column {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .controls {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    button {
+      padding: 8px 12px;
+      border-radius: 6px;
+      border: none;
+      cursor: pointer;
+      font-size: 0.9rem;
+      background: #1976d2;
+      color: #fff;
+    }
+
+    button:disabled {
+      background: #b0b0b0;
+      cursor: not-allowed;
+    }
+
+    .scoreboard, .guess-panel, .stats {
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      padding: 10px 12px;
+      background: #fafafa;
+    }
+
+    .scoreboard h2, .guess-panel h2 {
+      margin-top: 0;
+      margin-bottom: 8px;
+    }
+
+    .score-row {
+      display: flex;
+      justify-content: space-between;
+      margin: 4px 0;
+    }
+
+    .score-row .label {
+      font-weight: 500;
+    }
+
+    .score-row .value {
+      font-weight: 700;
+      font-size: 1.1rem;
+    }
+
+    .guess-panel {
+      margin-top: 4px;
+    }
+
+    .guess-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 4px 0;
+    }
+
+    .guess-row label {
+      flex: 0 0 160px;
+      font-size: 0.9rem;
+    }
+
+    .guess-row input {
+      flex: 1;
+      padding: 4px 6px;
+      border-radius: 4px;
+      border: 1px solid #bbb;
+      font-size: 0.9rem;
+    }
+
+    .feedback {
+      margin-top: 6px;
+      font-size: 0.85rem;
+      color: #333;
+    }
+
+    .stats {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.9rem;
+    }
+
+    .game-status {
+      margin-top: 4px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: #333;
+    }
+
+    @media (max-width: 800px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+      .players-column {
+        border-right: none;
+        border-bottom: 1px solid #ddd;
+        padding-right: 0;
+        padding-bottom: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <h1>Pickleball Scoring Trainer</h1>
+
+    <div class="layout">
+      <!-- LEFT: Players -->
+      <div class="players-column">
+        <h2>Players</h2>
+        <div class="team">
+          <h3>Team 1</h3>
+          <div class="player-card" id="player-1-1">
+            Team 1 – Player 1<br />
+            <span class="role">Server 1</span>
+          </div>
+          <div class="player-card" id="player-1-2">
+            Team 1 – Player 2<br />
+            <span class="role">Server 2</span>
+          </div>
+        </div>
+
+        <div class="team">
+          <h3>Team 2</h3>
+          <div class="player-card" id="player-2-1">
+            Team 2 – Player 1<br />
+            <span class="role">Server 1</span>
+          </div>
+          <div class="player-card" id="player-2-2">
+            Team 2 – Player 2<br />
+            <span class="role">Server 2</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: Scoreboard & Controls -->
+      <div class="main-column">
+        <div class="controls">
+          <button id="startGameBtn">Start Game</button>
+          <button id="serveBtn">SERVE</button>
+        </div>
+
+        <div class="scoreboard">
+          <h2>Scoreboard Call (shown before serve)</h2>
+          <div class="score-row">
+            <span class="label">Serving team score</span>
+            <span id="servingScore" class="value">0</span>
+          </div>
+          <div class="score-row">
+            <span class="label">Receiving team score</span>
+            <span id="receivingScore" class="value">0</span>
+          </div>
+          <div class="score-row">
+            <span class="label">Server number</span>
+            <span id="serverNumberDisplay" class="value">2</span>
+          </div>
+        </div>
+
+        <div class="guess-panel">
+          <h2>Your Guess (after this rally)</h2>
+          <p style="font-size:0.8rem; margin: 0 0 6px;">
+            Click <strong>SERVE</strong>, see if the server won (green) or lost (red), then enter the new
+            scoreboard call you think is correct.
+          </p>
+          <div class="guess-row">
+            <label for="guessServing">Serving team score</label>
+            <input type="number" id="guessServing" min="0" max="21" />
+          </div>
+          <div class="guess-row">
+            <label for="guessReceiving">Receiving team score</label>
+            <input type="number" id="guessReceiving" min="0" max="21" />
+          </div>
+          <div class="guess-row">
+            <label for="guessServerNumber">Server number (1 or 2)</label>
+            <input type="number" id="guessServerNumber" min="1" max="2" />
+          </div>
+          <button id="submitGuessBtn">Submit Guess</button>
+          <div id="feedback" class="feedback"></div>
+        </div>
+
+        <div class="stats">
+          <div>Points this rally: <span id="roundPoints">0</span></div>
+          <div>Your total score: <span id="playerScore">0</span></div>
+          <div>Your best score: <span id="highScore">0</span></div>
+        </div>
+
+        <div id="gameStatus" class="game-status"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // -------- State --------
+    let teamScores = [0, 0]; // [team1, team2]
+    let servingTeam = 0;     // 0 = team 1, 1 = team 2
+    let serverNumber = 2;    // 1 or 2
+    let awaitingGuess = false;
+    let pendingState = null; // hidden "true" state after the rally
+    let lastRallyResult = null; // 'win' or 'lose' from the server's perspective
+    let playerScore = 0;
+    let highScore = 0;
+    let gameOver = false;
+
+    // -------- DOM elements --------
+    const startGameBtn = document.getElementById('startGameBtn');
+    const serveBtn = document.getElementById('serveBtn');
+    const submitGuessBtn = document.getElementById('submitGuessBtn');
+
+    const servingScoreEl = document.getElementById('servingScore');
+    const receivingScoreEl = document.getElementById('receivingScore');
+    const serverNumberEl = document.getElementById('serverNumberDisplay');
+
+    const guessServingEl = document.getElementById('guessServing');
+    const guessReceivingEl = document.getElementById('guessReceiving');
+    const guessServerNumberEl = document.getElementById('guessServerNumber');
+
+    const feedbackEl = document.getElementById('feedback');
+    const roundPointsEl = document.getElementById('roundPoints');
+    const playerScoreEl = document.getElementById('playerScore');
+    const highScoreEl = document.getElementById('highScore');
+    const gameStatusEl = document.getElementById('gameStatus');
+
+    // -------- Helpers --------
+    function loadHighScore() {
+      const stored = localStorage.getItem('pickleballHighScore');
+      if (stored !== null) {
+        const val = parseInt(stored, 10);
+        if (!Number.isNaN(val)) highScore = val;
+      }
+      highScoreEl.textContent = highScore;
+    }
+
+    function saveHighScore() {
+      localStorage.setItem('pickleballHighScore', String(highScore));
+    }
+
+    function currentServingScore(state) {
+      return state.teamScores[state.servingTeam];
+    }
+
+    function currentReceivingScore(state) {
+      return state.teamScores[1 - state.servingTeam];
+    }
+
+    function updateScoreboardDisplay() {
+      // Scoreboard always shows the PRE-rally state
+      const state = { teamScores, servingTeam, serverNumber };
+      servingScoreEl.textContent = currentServingScore(state);
+      receivingScoreEl.textContent = currentReceivingScore(state);
+      serverNumberEl.textContent = serverNumber;
+    }
+
+    function updatePlayerHighlights() {
+      const ids = ['player-1-1', 'player-1-2', 'player-2-1', 'player-2-2'];
+      ids.forEach(id => {
+        const el = document.getElementById(id);
+        el.classList.remove('server-orange', 'server-green', 'server-red');
+      });
+
+      const serverId = `player-${servingTeam + 1}-${serverNumber}`;
+      const serverEl = document.getElementById(serverId);
+      if (!serverEl) return;
+
+      let className = 'server-orange';
+      if (awaitingGuess) {
+        if (lastRallyResult === 'win') className = 'server-green';
+        else if (lastRallyResult === 'lose') className = 'server-red';
+      }
+      serverEl.classList.add(className);
+    }
+
+    function resetGuessInputs() {
+      guessServingEl.value = '';
+      guessReceivingEl.value = '';
+      guessServerNumberEl.value = '';
+      feedbackEl.textContent = '';
+      roundPointsEl.textContent = '0';
+    }
+
+    function updateButtons() {
+      serveBtn.disabled = awaitingGuess || gameOver;
+      submitGuessBtn.disabled = !awaitingGuess;
+    }
+
+    function updateAllUI() {
+      updateScoreboardDisplay();
+      updatePlayerHighlights();
+      playerScoreEl.textContent = playerScore;
+      highScoreEl.textContent = highScore;
+      updateButtons();
+    }
+
+    // -------- Game logic --------
+    function startGame() {
+      teamScores = [0, 0];
+      servingTeam = 0;   // Team 1 serves first
+      serverNumber = 2;  // Start call: 0–0–2
+      awaitingGuess = false;
+      pendingState = null;
+      lastRallyResult = null;
+      playerScore = 0;
+      gameOver = false;
+      gameStatusEl.textContent = '';
+      resetGuessInputs();
+      updateAllUI();
+    }
+
+    function simulateServe() {
+      if (awaitingGuess || gameOver) return;
+
+      const serverWon = Math.random() < 0.5; // 50/50 win / loss
+
+      const newTeamScores = [...teamScores];
+      let newServingTeam = servingTeam;
+      let newServerNumber = serverNumber;
+
+      if (serverWon) {
+        // Only the serving team scores
+        newTeamScores[servingTeam] += 1;
+      } else {
+        // Serve is lost
+        if (serverNumber === 1) {
+          // Same team, second server takes over
+          newServerNumber = 2;
+        } else {
+          // Server 2 loses: side out, other team's server 1
+          newServingTeam = 1 - servingTeam;
+          newServerNumber = 1;
+        }
+      }
+
+      pendingState = {
+        teamScores: newTeamScores,
+        servingTeam: newServingTeam,
+        serverNumber: newServerNumber
+      };
+
+      awaitingGuess = true;
+      lastRallyResult = serverWon ? 'win' : 'lose';
+      resetGuessInputs();
+      gameStatusEl.textContent = serverWon
+        ? 'The server won the rally. What is the new score?'
+        : 'The server lost the rally. What is the new score?';
+
+      updateAllUI();
+    }
+
+    function checkForGameOver(state) {
+      const t0 = state.teamScores[0];
+      const t1 = state.teamScores[1];
+      const diff0 = t0 - t1;
+      const diff1 = t1 - t0;
+      let winner = null;
+
+      if (t0 >= 11 && diff0 >= 2) winner = 0;
+      else if (t1 >= 11 && diff1 >= 2) winner = 1;
+
+      if (winner !== null) {
+        gameOver = true;
+        const winningTeamNumber = winner + 1;
+        gameStatusEl.textContent =
+          `Game over! Team ${winningTeamNumber} wins ${t0}–${t1}. Click "Start Game" to play again.`;
+      }
+    }
+
+    function submitGuess() {
+      if (!awaitingGuess || !pendingState) return;
+
+      const actualServingScore = currentServingScore(pendingState);
+      const actualReceivingScore = currentReceivingScore(pendingState);
+      const actualServerNumber = pendingState.serverNumber;
+
+      const guessServing = parseInt(guessServingEl.value, 10);
+      const guessReceiving = parseInt(guessReceivingEl.value, 10);
+      const guessServerNumber = parseInt(guessServerNumberEl.value, 10);
+
+      let earned = 0;
+      if (!Number.isNaN(guessServing) && guessServing === actualServingScore) {
+        earned += 2;
+      }
+      if (!Number.isNaN(guessReceiving) && guessReceiving === actualReceivingScore) {
+        earned += 2;
+      }
+      if (!Number.isNaN(guessServerNumber) && guessServerNumber === actualServerNumber) {
+        earned += 1;
+      }
+
+      playerScore += earned;
+      roundPointsEl.textContent = earned.toString();
+
+      if (playerScore > highScore) {
+        highScore = playerScore;
+        saveHighScore();
+      }
+
+      feedbackEl.textContent =
+        `Correct call: ${actualServingScore} – ${actualReceivingScore} – ${actualServerNumber} ` +
+        `(you earned ${earned} point${earned === 1 ? '' : 's'} this rally).`;
+
+      // Commit the new state so the scoreboard now shows the "real" score
+      teamScores = pendingState.teamScores;
+      servingTeam = pendingState.servingTeam;
+      serverNumber = pendingState.serverNumber;
+
+      pendingState = null;
+      awaitingGuess = false;
+      lastRallyResult = null;
+
+      checkForGameOver({ teamScores, servingTeam, serverNumber });
+      updateAllUI();
+    }
+
+    // -------- Event wiring --------
+    startGameBtn.addEventListener('click', startGame);
+    serveBtn.addEventListener('click', simulateServe);
+    submitGuessBtn.addEventListener('click', submitGuess);
+
+    // -------- Init --------
+    loadHighScore();
+    startGame();
+  </script>
+</body>
+</html>
